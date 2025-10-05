@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Filipino Emigrant Registration Data Analysis</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+          "Oxygen", "Ubuntu", "Cantarell", sans-serif;
+        background-color: #f9fafb;
+        color: #1f2937;
+        line-height: 1.6;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+        color: white;
+        padding: 2rem 0;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+      }
+
+      .header p {
+        font-size: 1.2rem;
+        color: #93c5fd;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        border-left: 4px solid #3b82f6;
+      }
+
+      .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #1e40af;
+        margin-bottom: 0.5rem;
+      }
+
+      .stat-label {
+        color: #6b7280;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .chart-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+
+      .chart-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: #1f2937;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .chart-icon {
+        width: 20px;
+        height: 20px;
+        background: #3b82f6;
+        border-radius: 4px;
+      }
+
+      .full-width-chart {
+        grid-column: 1 / -1;
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+      }
+
+      /* Trends Chart */
+      .trends-chart {
+        height: 300px;
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 4px;
+        padding: 1rem;
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+      }
+
+      .trend-bar {
+        flex: 1;
+        background: linear-gradient(to top, #2563eb, #60a5fa);
+        border-radius: 4px 4px 0 0;
+        min-height: 20px;
+        position: relative;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .trend-bar:hover {
+        background: linear-gradient(to top, #1d4ed8, #3b82f6);
+        transform: translateY(-2px);
+      }
+
+      .trend-bar.high {
+        height: 80%;
+      }
+
+      .trend-bar.medium {
+        height: 60%;
+      }
+
+      .trend-bar.low {
+        height: 30%;
+      }
+
+      .trend-bar.covid {
+        height: 15%;
+        background: linear-gradient(to top, #dc2626, #ef4444);
+      }
+
+      .trend-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-top: 0.5rem;
+      }
+
+      /* Age Distribution Chart */
+      .age-chart {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .age-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .age-label {
+        width: 80px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #374151;
+      }
+
+      .age-bar-container {
+        flex: 1;
+        height: 24px;
+        background: #f3f4f6;
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .age-bar {
+        height: 100%;
+        background: linear-gradient(to right, #3b82f6, #60a5fa);
+        border-radius: 12px;
+        transition: width 1s ease;
+      }
+
+      .age-value {
+        width: 100px;
+        text-align: right;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .age-badge {
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: white;
+      }
+
+      .age-badge.high {
+        background: #ef4444;
+      }
+
+      .age-badge.medium {
+        background: #f97316;
+      }
+
+      .age-badge.normal {
+        background: #3b82f6;
+      }
+
+      .age-badge.low {
+        background: #6b7280;
+      }
+
+      /* Destination Countries Chart */
+      .destination-chart {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .destination-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .destination-label {
+        width: 120px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 4px 8px;
+        border-radius: 6px;
+        text-align: center;
+      }
+
+      .destination-label.rank-1 {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .destination-label.rank-2 {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .destination-label.rank-3 {
+        background: #f3e8ff;
+        color: #7c3aed;
+      }
+
+      .destination-label.rank-4 {
+        background: #fed7aa;
+        color: #ea580c;
+      }
+
+      .destination-bar-container {
+        flex: 1;
+        height: 24px;
+        background: #f3f4f6;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .destination-bar {
+        height: 100%;
+        border-radius: 12px;
+        transition: width 1s ease;
+      }
+
+      .destination-bar.rank-1 {
+        background: linear-gradient(to right, #3b82f6, #60a5fa);
+      }
+
+      .destination-bar.rank-2 {
+        background: linear-gradient(to right, #10b981, #34d399);
+      }
+
+      .destination-bar.rank-3 {
+        background: linear-gradient(to right, #8b5cf6, #a78bfa);
+      }
+
+      .destination-bar.rank-4 {
+        background: linear-gradient(to right, #f97316, #fb923c);
+      }
+
+      .destination-value {
+        width: 120px;
+        text-align: right;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .destination-rank {
+        width: 40px;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+      }
+
+      .destination-rank.rank-1 {
+        background: #3b82f6;
+      }
+
+      .destination-rank.rank-2 {
+        background: #10b981;
+      }
+
+      .destination-rank.rank-3 {
+        background: #8b5cf6;
+      }
+
+      .destination-rank.rank-4 {
+        background: #f97316;
+      }
+
+      /* Occupation Chart */
+      .occupation-chart {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .occupation-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .occupation-label {
+        width: 140px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #374151;
+        text-align: center;
+      }
+
+      .occupation-bar-container {
+        flex: 1;
+        height: 24px;
+        background: #f3f4f6;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .occupation-bar {
+        height: 100%;
+        border-radius: 12px;
+        transition: width 1s ease;
+      }
+
+      .occupation-bar.very-high {
+        background: linear-gradient(to right, #ef4444, #f87171);
+      }
+
+      .occupation-bar.high {
+        background: linear-gradient(to right, #f97316, #fb923c);
+      }
+
+      .occupation-bar.medium {
+        background: linear-gradient(to right, #3b82f6, #60a5fa);
+      }
+
+      .occupation-bar.low {
+        background: linear-gradient(to right, #6b7280, #9ca3af);
+      }
+
+      .occupation-value {
+        width: 100px;
+        text-align: right;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .occupation-badge {
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: white;
+      }
+
+      .occupation-badge.very-high {
+        background: #ef4444;
+      }
+
+      .occupation-badge.high {
+        background: #f97316;
+      }
+
+      .occupation-badge.medium {
+        background: #3b82f6;
+      }
+
+      .occupation-badge.low {
+        background: #6b7280;
+      }
+
+      /* Gender Chart */
+      .gender-chart {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        align-items: center;
+      }
+
+      .gender-comparison {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .gender-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .gender-label {
+        width: 80px;
+        font-size: 1rem;
+        font-weight: 500;
+      }
+
+      .gender-bar-container {
+        flex: 1;
+        height: 32px;
+        background: #f3f4f6;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+
+      .gender-bar {
+        height: 100%;
+        border-radius: 16px;
+        transition: width 1s ease;
+      }
+
+      .gender-bar.female {
+        background: linear-gradient(to right, #ec4899, #f472b6);
+      }
+
+      .gender-bar.male {
+        background: linear-gradient(to right, #3b82f6, #60a5fa);
+      }
+
+      .gender-percentage {
+        width: 80px;
+        text-align: right;
+        font-size: 1.5rem;
+        font-weight: bold;
+      }
+
+      .gender-percentage.female {
+        color: #ec4899;
+      }
+
+      .gender-percentage.male {
+        color: #3b82f6;
+      }
+
+      .gender-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.5rem;
+        background: #f8fafc;
+        border-radius: 8px;
+      }
+
+      .gender-stat {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .gender-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+
+      .gender-dot.female {
+        background: #ec4899;
+      }
+
+      .gender-dot.male {
+        background: #3b82f6;
+      }
+
+      /* Regional Origins Chart */
+      .regional-chart {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .regional-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .regional-label {
+        width: 140px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 4px 8px;
+        border-radius: 6px;
+        text-align: center;
+      }
+
+      .regional-label.rank-1 {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .regional-label.rank-2 {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .regional-label.rank-3 {
+        background: #f3e8ff;
+        color: #7c3aed;
+      }
+
+      .regional-label.rank-other {
+        background: #f3f4f6;
+        color: #374151;
+      }
+
+      .regional-bar-container {
+        flex: 1;
+        height: 24px;
+        background: #f3f4f6;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .regional-bar {
+        height: 100%;
+        border-radius: 12px;
+        transition: width 1s ease;
+      }
+
+      .regional-bar.rank-1 {
+        background: linear-gradient(to right, #3b82f6, #60a5fa);
+      }
+
+      .regional-bar.rank-2 {
+        background: linear-gradient(to right, #10b981, #34d399);
+      }
+
+      .regional-bar.rank-3 {
+        background: linear-gradient(to right, #8b5cf6, #a78bfa);
+      }
+
+      .regional-bar.rank-other {
+        background: linear-gradient(to right, #6b7280, #9ca3af);
+      }
+
+      .regional-value {
+        width: 120px;
+        text-align: right;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .regional-rank {
+        width: 40px;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+      }
+
+      .regional-rank.rank-1 {
+        background: #3b82f6;
+      }
+
+      .regional-rank.rank-2 {
+        background: #10b981;
+      }
+
+      .regional-rank.rank-3 {
+        background: #8b5cf6;
+      }
+
+      .regional-rank.rank-other {
+        background: #6b7280;
+      }
+
+      .insight-box {
+        background: #f8fafc;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+        border-left: 4px solid #3b82f6;
+      }
+
+      .insight-box p {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin: 0;
+      }
+
+      .insight-box strong {
+        color: #1e293b;
+      }
+
+      .summary-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .summary-stat {
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+        border: 1px solid #e5e7eb;
+      }
+
+      .summary-stat-number {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #1e40af;
+      }
+
+      .summary-stat-label {
+        font-size: 0.75rem;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      /* Candlestick Chart Styles */
+      .candlestick-chart {
+        padding: 2rem 1rem;
+        background: #1a1d29;
+        border-radius: 8px;
+        position: relative;
+      }
+
+      .candlestick-container {
+        display: flex;
+        justify-content: space-around;
+        align-items: flex-end;
+        height: 400px;
+        padding: 2rem 1rem;
+        gap: 1rem;
+        position: relative;
+      }
+
+      /* Grid lines */
+      .candlestick-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: linear-gradient(
+            to right,
+            rgba(100, 116, 139, 0.1) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(100, 116, 139, 0.1) 1px,
+            transparent 1px
+          );
+        background-size: 20% 25%;
+        pointer-events: none;
+      }
+
+      .candlestick-item {
+        position: absolute;
+        width: 60px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 1;
+      }
+
+      .candlestick-wrapper {
+        position: relative;
+        width: 12px;
+        height: 85%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .candlestick-wick {
+        position: absolute;
+        width: 1px;
+        background: #64748b;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1;
+      }
+
+      .candlestick-body {
+        position: absolute;
+        width: 100%;
+        max-width: 12px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        z-index: 2;
+        box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .candlestick-body.bullish {
+        background: #10b981;
+      }
+
+      .candlestick-body.bearish {
+        background: #ef4444;
+      }
+
+      .candlestick-body:hover {
+        transform: scaleX(1.5);
+        box-shadow: 0 0 16px rgba(59, 130, 246, 0.6);
+      }
+
+      .candlestick-body.bullish:hover {
+        box-shadow: 0 0 16px rgba(16, 185, 129, 0.8);
+      }
+
+      .candlestick-body.bearish:hover {
+        box-shadow: 0 0 16px rgba(239, 68, 68, 0.8);
+      }
+
+      .candlestick-value {
+        position: absolute;
+        font-size: 0.65rem;
+        font-weight: 600;
+        color: #94a3b8;
+        left: 50%;
+        transform: translateX(-50%);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        white-space: nowrap;
+      }
+
+      .candlestick-value.top {
+        top: -18px;
+      }
+
+      .candlestick-value.bottom {
+        bottom: -18px;
+      }
+
+      .candlestick-label {
+        margin-top: 1.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      /* Span Chart Styles */
+      .span-chart {
+        padding: 2rem 1rem;
+        background: #f9fafb;
+        border-radius: 8px;
+      }
+
+      .span-axis {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 2rem;
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #6b7280;
+      }
+
+      .span-items {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .span-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .span-label {
+        width: 80px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #374151;
+      }
+
+      .span-bar-wrapper {
+        flex: 1;
+        height: 40px;
+        position: relative;
+        background: #e5e7eb;
+        border-radius: 8px;
+      }
+
+      .span-bar {
+        position: absolute;
+        height: 100%;
+        background: linear-gradient(to right, #93c5fd, #3b82f6);
+        border-radius: 8px;
+        opacity: 0.6;
+        transition: all 0.5s ease;
+        cursor: pointer;
+      }
+
+      .span-bar:hover {
+        opacity: 0.9;
+        transform: scaleY(1.1);
+      }
+
+      .span-highlight {
+        position: absolute;
+        height: 100%;
+        background: linear-gradient(to right, #2563eb, #1d4ed8);
+        border-radius: 8px;
+        opacity: 0.9;
+      }
+
+      .span-info {
+        width: 140px;
+        font-size: 0.75rem;
+        color: #6b7280;
+        text-align: right;
+      }
+
+      /* Chord Diagram Styles */
+      .chord-diagram {
+        padding: 2rem;
+        background: #f9fafb;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
+      }
+
+      .chord-svg {
+        width: 100%;
+        max-width: 600px;
+        height: auto;
+      }
+
+      .chord-segment {
+        cursor: pointer;
+        transition: opacity 0.3s ease;
+      }
+
+      .chord-segment:hover {
+        opacity: 1 !important;
+      }
+
+      .chord-ribbon {
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .chord-ribbon:hover {
+        opacity: 0.8 !important;
+        stroke-width: 40;
+      }
+
+      .chord-legend {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 0.75rem;
+        width: 100%;
+        max-width: 600px;
+      }
+
+      .chord-legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #374151;
+      }
+
+      .chord-legend-color {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+      }
+
+      .chord-legend-divider {
+        grid-column: 1 / -1;
+        height: 1px;
+        background: #e5e7eb;
+        margin: 0.5rem 0;
+      }
+
+      @media (max-width: 768px) {
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .gender-chart {
+          grid-template-columns: 1fr;
+        }
+
+        .summary-stats {
+          grid-template-columns: 1fr;
+        }
+
+        .candlestick-container {
+          gap: 1rem;
+        }
+
+        .candlestick-wrapper {
+          width: 40px;
+        }
+
+        .span-label {
+          width: 60px;
+        }
+
+        .span-info {
+          width: 100px;
+          font-size: 0.7rem;
+        }
+
+        .chord-legend {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <div class="header">
+      <div class="container">
+        <h1>Filipino Emigrant Registration Data Analysis</h1>
+        <p>Statistical Profile of Registered Filipino Emigrants (1981-2020)</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- Key Statistics Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number">2.4M+</div>
+          <div class="stat-label">Total Emigrants</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">150+</div>
+          <div class="stat-label">Destination Countries</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">25+</div>
+          <div class="stat-label">Occupational Categories</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">40 Years</div>
+          <div class="stat-label">Study Period</div>
+        </div>
+      </div>
+
+      <!-- Main Charts Grid -->
+      <div class="charts-grid">
+        <!-- Trends Chart -->
+        <div class="chart-card">
+          <div class="chart-title">
+            <div class="chart-icon"></div>
+            Emigration Trends Over Time (1981-2020)
+          </div>
+          <div class="trends-chart">
+            <div class="trend-bar low" title="1981: 48,867 emigrants"></div>
+            <div class="trend-bar low" title="1982: 53,953 emigrants"></div>
+            <div class="trend-bar low" title="1983: 42,481 emigrants"></div>
+            <div class="trend-bar low" title="1984: 41,551 emigrants"></div>
+            <div class="trend-bar low" title="1985: 45,269 emigrants"></div>
+            <div class="trend-bar low" title="1986: 49,338 emigrants"></div>
+            <div class="trend-bar medium" title="1987: 56,350 emigrants"></div>
+            <div class="trend-bar medium" title="1988: 58,020 emigrants"></div>
+            <div class="trend-bar medium" title="1989: 55,745 emigrants"></div>
+            <div class="trend-bar medium" title="1990: 63,149 emigrants"></div>
+            <div class="trend-bar medium" title="1991: 62,464 emigrants"></div>
+            <div class="trend-bar medium" title="1992: 64,154 emigrants"></div>
+            <div class="trend-bar medium" title="1993: 66,390 emigrants"></div>
+            <div class="trend-bar medium" title="1994: 64,531 emigrants"></div>
+            <div class="trend-bar medium" title="1995: 56,242 emigrants"></div>
+            <div class="trend-bar medium" title="1996: 60,913 emigrants"></div>
+            <div class="trend-bar medium" title="1997: 54,059 emigrants"></div>
+            <div class="trend-bar low" title="1998: 39,009 emigrants"></div>
+            <div class="trend-bar low" title="1999: 40,507 emigrants"></div>
+            <div class="trend-bar medium" title="2000: 51,031 emigrants"></div>
+            <div class="trend-bar medium" title="2001: 52,054 emigrants"></div>
+            <div class="trend-bar medium" title="2002: 57,720 emigrants"></div>
+            <div class="trend-bar medium" title="2003: 55,137 emigrants"></div>
+            <div class="trend-bar medium" title="2004: 64,924 emigrants"></div>
+            <div class="trend-bar medium" title="2005: 69,028 emigrants"></div>
+            <div class="trend-bar high" title="2006: 82,967 emigrants"></div>
+            <div class="trend-bar high" title="2007: 80,599 emigrants"></div>
+            <div class="trend-bar high" title="2008: 70,800 emigrants"></div>
+            <div class="trend-bar high" title="2009: 79,718 emigrants"></div>
+            <div class="trend-bar high" title="2010: 86,075 emigrants"></div>
+            <div class="trend-bar high" title="2011: 83,410 emigrants"></div>
+            <div class="trend-bar high" title="2012: 83,640 emigrants"></div>
+            <div class="trend-bar high" title="2013: 78,228 emigrants"></div>
+            <div class="trend-bar high" title="2014: 80,689 emigrants"></div>
+            <div class="trend-bar high" title="2015: 92,998 emigrants"></div>
+            <div class="trend-bar high" title="2016: 89,354 emigrants"></div>
+            <div class="trend-bar high" title="2017: 79,779 emigrants"></div>
+            <div class="trend-bar high" title="2018: 73,719 emigrants"></div>
+            <div class="trend-bar high" title="2019: 65,164 emigrants"></div>
+            <div
+              class="trend-bar covid"
+              title="2020: 15,703 emigrants (COVID-19)"
+            ></div>
+          </div>
+          <div class="trend-labels">
+            <span>1981</span>
+            <span>1990</span>
+            <span>2000</span>
+            <span>2010</span>
+            <span>2020</span>
+          </div>
+          <div class="summary-stats">
+            <div class="summary-stat">
+              <div class="summary-stat-number">92,998</div>
+              <div class="summary-stat-label">Peak Year (2015)</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-number">2.5M</div>
+              <div class="summary-stat-label">Total</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-number">62,893</div>
+              <div class="summary-stat-label">Average/Year</div>
+            </div>
+          </div>
+          <div class="insight-box">
+            <p>
+              <strong>Key Insight:</strong> Emigration peaked in the 2000s-2010s
+              (115K/year avg), remained high through 2010s, with a dramatic
+              decline in 2020 due to COVID-19 global restrictions.
+            </p>
+          </div>
+        </div>
+
+        <!-- Age Distribution Chart -->
+        <div class="chart-card">
+          <div class="chart-title">
+            <div class="chart-icon"></div>
+            Age Distribution of Emigrants
+          </div>
+          <div class="age-chart">
+            <div class="age-item">
+              <div class="age-label">25-29</div>
+              <div class="age-bar-container">
+                <div class="age-bar" style="width: 47%"></div>
+              </div>
+              <div class="age-value">11.83%</div>
+              <div class="age-badge high">High</div>
+            </div>
+            <div class="age-item">
+              <div class="age-label">30-34</div>
+              <div class="age-bar-container">
+                <div class="age-bar" style="width: 45%"></div>
+              </div>
+              <div class="age-value">11.18%</div>
+              <div class="age-badge high">High</div>
+            </div>
+            <div class="age-item">
+              <div class="age-label">20-24</div>
+              <div class="age-bar-container">
+                <div class="age-bar" style="width: 42%"></div>
+              </div>
+              <div class="age-value">10.41%</div>
+              <div class="age-badge high">High</div>
+            </div>
+            <div class="age-item">
+              <div class="age-label">35-39</div>
+              <div class="age-bar-container">
+                <div class="age-bar" style="width: 32%"></div>
+              </div>
+              <div class="age-value">8.10%</div>
+              <div class="age-badge medium">Medium</div>
+            </div>
+            <div class="age-item">
+              <div class="age-label">15-19</div>
+              <div class="age-bar-container">
+                <div class="age-bar" style="width: 42%"></div>
+              </div>
+              <div class="age-value">10.46%</div>
+              <div class="age-badge high">High</div>
+            </div>
+            <div class="age-item">
+              <div class="age-label">14-Below</div>
+              <div class="age-bar-container">
+                <div class="age-bar" style="width: 84%"></div>
+              </div>
+              <div class="age-value">21.11%</div>
+              <div class="age-badge high">High</div>
+            </div>
+          </div>
+          <div class="insight-box">
+            <p>
+              <strong>Key Insight:</strong> Most emigrants (58.5%) are between
+              ages 20-39, representing the prime working age population seeking
+              better opportunities abroad.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regional Origins Chart (Full Width) -->
+      <div class="full-width-chart">
+        <div class="chart-title">
+          <div class="chart-icon"></div>
+          Regional Origins in Philippines (Geographic)
+        </div>
+        <div class="regional-chart">
+          <div class="regional-item">
+            <div class="regional-label rank-1">Metro Manila (NCR)</div>
+            <div class="regional-bar-container">
+              <div class="regional-bar rank-1" style="width: 63%"></div>
+            </div>
+            <div class="regional-value">31.6% (796,974)</div>
+            <div class="regional-rank rank-1">#1</div>
+          </div>
+          <div class="regional-item">
+            <div class="regional-label rank-2">Central Luzon</div>
+            <div class="regional-bar-container">
+              <div class="regional-bar rank-2" style="width: 33%"></div>
+            </div>
+            <div class="regional-value">16.4% (413,580)</div>
+            <div class="regional-rank rank-2">#2</div>
+          </div>
+          <div class="regional-item">
+            <div class="regional-label rank-3">CALABARZON</div>
+            <div class="regional-bar-container">
+              <div class="regional-bar rank-3" style="width: 32%"></div>
+            </div>
+            <div class="regional-value">16.1% (405,032)</div>
+            <div class="regional-rank rank-3">#3</div>
+          </div>
+          <div class="regional-item">
+            <div class="regional-label rank-other">Western Visayas</div>
+            <div class="regional-bar-container">
+              <div class="regional-bar rank-other" style="width: 20%"></div>
+            </div>
+            <div class="regional-value">10.1% (254,087)</div>
+            <div class="regional-rank rank-other">#4</div>
+          </div>
+          <div class="regional-item">
+            <div class="regional-label rank-other">Central Visayas</div>
+            <div class="regional-bar-container">
+              <div class="regional-bar rank-other" style="width: 16%"></div>
+            </div>
+            <div class="regional-value">8.0% (201,258)</div>
+            <div class="regional-rank rank-other">#5</div>
+          </div>
+          <div class="regional-item">
+            <div class="regional-label rank-other">Davao Region</div>
+            <div class="regional-bar-container">
+              <div class="regional-bar rank-other" style="width: 12%"></div>
+            </div>
+            <div class="regional-value">6.0% (150,942)</div>
+            <div class="regional-rank rank-other">#6</div>
+          </div>
+        </div>
+        <div class="insight-box">
+          <p>
+            <strong>Key Insight:</strong> Metro Manila (NCR) leads with 31.6% of
+            emigrants, followed by Central Luzon (16.4%) and CALABARZON (16.1%),
+            reflecting urban concentration and proximity to opportunities.
+          </p>
+        </div>
+      </div>
+
+      <!-- Bottom Charts Grid -->
+      <div class="charts-grid">
+        <!-- Destination Countries Chart -->
+        <div class="chart-card">
+          <div class="chart-title">
+            <div class="chart-icon"></div>
+            Top Destination Countries
+          </div>
+          <div class="destination-chart">
+            <div class="destination-item">
+              <div class="destination-label rank-1">United States</div>
+              <div class="destination-bar-container">
+                <div class="destination-bar rank-1" style="width: 78%"></div>
+              </div>
+              <div class="destination-value">25.9% (652,074)</div>
+              <div class="destination-rank rank-1">#1</div>
+            </div>
+            <div class="destination-item">
+              <div class="destination-label rank-2">Canada</div>
+              <div class="destination-bar-container">
+                <div class="destination-bar rank-2" style="width: 35%"></div>
+              </div>
+              <div class="destination-value">11.7% (294,340)</div>
+              <div class="destination-rank rank-2">#2</div>
+            </div>
+            <div class="destination-item">
+              <div class="destination-label rank-3">Australia</div>
+              <div class="destination-bar-container">
+                <div class="destination-bar rank-3" style="width: 35%"></div>
+              </div>
+              <div class="destination-value">11.7% (294,340)</div>
+              <div class="destination-rank rank-3">#3</div>
+            </div>
+            <div class="destination-item">
+              <div class="destination-label rank-4">Japan</div>
+              <div class="destination-bar-container">
+                <div class="destination-bar rank-4" style="width: 22%"></div>
+              </div>
+              <div class="destination-value">7.3% (183,651)</div>
+              <div class="destination-rank rank-4">#4</div>
+            </div>
+            <div class="destination-item">
+              <div class="destination-label rank-other">United Kingdom</div>
+              <div class="destination-bar-container">
+                <div
+                  class="destination-bar rank-other"
+                  style="width: 16%"
+                ></div>
+              </div>
+              <div class="destination-value">5.2% (130,818)</div>
+              <div class="destination-rank rank-other">#5</div>
+            </div>
+          </div>
+          <div class="insight-box">
+            <p>
+              <strong>Key Insight:</strong> North America (US & Canada)
+              dominates with 37.6% of emigrants, followed by Australia at 11.7%,
+              reflecting preference for English-speaking developed nations.
+            </p>
+          </div>
+        </div>
+
+        <!-- Occupational Categories Chart -->
+        <div class="chart-card">
+          <div class="chart-title">
+            <div class="chart-icon"></div>
+            Occupational Categories
+          </div>
+          <div class="occupation-chart">
+            <div class="occupation-item">
+              <div class="occupation-label">Students</div>
+              <div class="occupation-bar-container">
+                <div class="occupation-bar very-high" style="width: 51%"></div>
+              </div>
+              <div class="occupation-value">25.3%</div>
+              <div class="occupation-badge very-high">Very High</div>
+            </div>
+            <div class="occupation-item">
+              <div class="occupation-label">Housewives</div>
+              <div class="occupation-bar-container">
+                <div class="occupation-bar very-high" style="width: 39%"></div>
+              </div>
+              <div class="occupation-value">19.3%</div>
+              <div class="occupation-badge very-high">Very High</div>
+            </div>
+            <div class="occupation-item">
+              <div class="occupation-label">Professional/Technical</div>
+              <div class="occupation-bar-container">
+                <div class="occupation-bar high" style="width: 20%"></div>
+              </div>
+              <div class="occupation-value">10.1%</div>
+              <div class="occupation-badge high">High</div>
+            </div>
+            <div class="occupation-item">
+              <div class="occupation-label">Service Workers</div>
+              <div class="occupation-bar-container">
+                <div class="occupation-bar medium" style="width: 14%"></div>
+              </div>
+              <div class="occupation-value">7.2%</div>
+              <div class="occupation-badge medium">Medium</div>
+            </div>
+            <div class="occupation-item">
+              <div class="occupation-label">Sales Workers</div>
+              <div class="occupation-bar-container">
+                <div class="occupation-bar medium" style="width: 12%"></div>
+              </div>
+              <div class="occupation-value">6.1%</div>
+              <div class="occupation-badge medium">Medium</div>
+            </div>
+            <div class="occupation-item">
+              <div class="occupation-label">Clerical Workers</div>
+              <div class="occupation-bar-container">
+                <div class="occupation-bar medium" style="width: 10%"></div>
+              </div>
+              <div class="occupation-value">5.0%</div>
+              <div class="occupation-badge medium">Medium</div>
+            </div>
+          </div>
+          <div class="insight-box">
+            <p>
+              <strong>Key Insight:</strong> Students (25.3%) and Housewives
+              (19.3%) form the largest groups, followed by
+              Professional/Technical Workers (10.1%), showing mix of family
+              reunification and skilled migration.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gender Breakdown Chart (Full Width) -->
+      <div class="full-width-chart">
+        <div class="chart-title">
+          <div class="chart-icon"></div>
+          Gender Breakdown Over Time
+        </div>
+        <div class="gender-chart">
+          <div class="gender-comparison">
+            <div class="gender-item">
+              <div class="gender-label">Female</div>
+              <div class="gender-bar-container">
+                <div class="gender-bar female" style="width: 59.7%"></div>
+              </div>
+              <div class="gender-percentage female">59.7%</div>
+            </div>
+            <div class="gender-item">
+              <div class="gender-label">Male</div>
+              <div class="gender-bar-container">
+                <div class="gender-bar male" style="width: 40.3%"></div>
+              </div>
+              <div class="gender-percentage male">40.3%</div>
+            </div>
+          </div>
+          <div class="gender-summary">
+            <div class="gender-stat">
+              <div class="gender-dot female"></div>
+              <span>Female emigrants: 1,501,890</span>
+            </div>
+            <div class="gender-stat">
+              <div class="gender-dot male"></div>
+              <span>Male emigrants: 1,013,839</span>
+            </div>
+            <div class="gender-stat">
+              <span><strong>Total:</strong> 2,515,729 emigrants</span>
+            </div>
+          </div>
+        </div>
+        <div class="insight-box">
+          <p>
+            <strong>Key Insight:</strong> Female emigrants significantly
+            outnumber males (59.7% vs 40.3%), reflecting opportunities in
+            healthcare, domestic work, and education sectors - a unique pattern
+            in global migration.
+          </p>
+        </div>
+      </div>
+
+      <!-- Advanced Visualizations Section -->
+      <h2 style="margin: 3rem 0 1.5rem 0; font-size: 1.75rem; color: #1f2937">
+        Advanced Data Visualizations
+      </h2>
+
+      <!-- Candlestick Chart -->
+      <div class="full-width-chart">
+        <div class="chart-title">
+          <div class="chart-icon"></div>
+          Emigration Volume Volatility (Candlestick Chart) - Yearly 1981-2020
+        </div>
+        <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem">
+          Shows annual emigration with opening and closing values for each year
+          (40 candlesticks)
+        </p>
+        <div class="candlestick-chart">
+          <div
+            class="candlestick-container"
+            style="overflow-x: auto; padding-bottom: 2rem"
+          >
+            <div
+              style="
+                position: relative;
+                width: 2400px;
+                height: 400px;
+                background: #1a1d29;
+                border-radius: 8px;
+              "
+            >
+              <!-- 1981 -->
+              <div class="candlestick-item" style="left: 0px;">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 0%; top: 50%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 52.5%; bottom: 0%"
+                    title="Open: 48,867, Close: 48,867"
+                  >
+                    <span class="candlestick-value top">49K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">81</div>
+              </div>
+              <!-- 1982 -->
+              <div class="candlestick-item" style="left: 60px;">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 5.5%; bottom: 52.5%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 5.5%; bottom: 52.5%"
+                    title="Open: 48,867, Close: 53,953"
+                  >
+                    <span class="candlestick-value top">54K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">82</div>
+              </div>
+              <!-- 1983 -->
+              <div class="candlestick-item" style="left: 120px;">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 12.3%; bottom: 45.6%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 12.3%; bottom: 45.6%"
+                    title="Open: 53,953, Close: 42,481"
+                  >
+                    <span class="candlestick-value bottom">42K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">83</div>
+              </div>
+              <!-- 1984 -->
+              <div class="candlestick-item" style="left: 180px;">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 1%; bottom: 44.6%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 1%; bottom: 44.6%"
+                    title="Open: 42,481, Close: 41,551"
+                  >
+                    <span class="candlestick-value bottom">42K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">84</div>
+              </div>
+              <!-- 1985 -->
+              <div class="candlestick-item" style="left: 240px;">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 4%; bottom: 44.6%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 4%; bottom: 44.6%"
+                    title="Open: 41,551, Close: 45,269"
+                  >
+                    <span class="candlestick-value top">45K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">85</div>
+              </div>
+              <!-- 1986 -->
+              <div class="candlestick-item" style="left: 300px;">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 4.4%; bottom: 48.6%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 4.4%; bottom: 48.6%"
+                    title="Open: 45,269, Close: 49,338"
+                  >
+                    <span class="candlestick-value top">49K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">86</div>
+              </div>
+              <!-- 1987 -->
+              <div class="candlestick-item" style="left: 360px;">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 7.5%; bottom: 53%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 7.5%; bottom: 53%"
+                    title="Open: 49,338, Close: 56,350"
+                  >
+                    <span class="candlestick-value top">56K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">87</div>
+              </div>
+              <!-- 1988 -->
+              <div class="candlestick-item" style="left: 420px;">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 1.8%; bottom: 60.5%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 1.8%; bottom: 60.5%"
+                    title="Open: 56,350, Close: 58,020"
+                  >
+                    <span class="candlestick-value top">58K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">88</div>
+              </div>
+              <!-- 1989 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 2.4%; bottom: 59.8%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 2.4%; bottom: 59.8%"
+                    title="Open: 58,020, Close: 55,745"
+                  >
+                    <span class="candlestick-value bottom">56K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">89</div>
+              </div>
+              <!-- 1990 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 8%; bottom: 59.8%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 8%; bottom: 59.8%"
+                    title="Open: 55,745, Close: 63,149"
+                  >
+                    <span class="candlestick-value top">63K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">90</div>
+              </div>
+              <!-- 1991 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 0.7%; bottom: 67.1%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 0.7%; bottom: 67.1%"
+                    title="Open: 63,149, Close: 62,464"
+                  >
+                    <span class="candlestick-value bottom">62K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">91</div>
+              </div>
+              <!-- 1992 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 1.8%; bottom: 67.1%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 1.8%; bottom: 67.1%"
+                    title="Open: 62,464, Close: 64,154"
+                  >
+                    <span class="candlestick-value top">64K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">92</div>
+              </div>
+              <!-- 1993 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 2.4%; bottom: 68.9%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 2.4%; bottom: 68.9%"
+                    title="Open: 64,154, Close: 66,390"
+                  >
+                    <span class="candlestick-value top">66K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">93</div>
+              </div>
+              <!-- 1994 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 2%; bottom: 69.3%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 2%; bottom: 69.3%"
+                    title="Open: 66,390, Close: 64,531"
+                  >
+                    <span class="candlestick-value bottom">65K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">94</div>
+              </div>
+              <!-- 1995 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 8.9%; bottom: 60.4%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 8.9%; bottom: 60.4%"
+                    title="Open: 64,531, Close: 56,242"
+                  >
+                    <span class="candlestick-value bottom">56K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">95</div>
+              </div>
+              <!-- 1996 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 5%; bottom: 60.4%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 5%; bottom: 60.4%"
+                    title="Open: 56,242, Close: 60,913"
+                  >
+                    <span class="candlestick-value top">61K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">96</div>
+              </div>
+              <!-- 1997 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 7.4%; bottom: 58.1%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 7.4%; bottom: 58.1%"
+                    title="Open: 60,913, Close: 54,059"
+                  >
+                    <span class="candlestick-value bottom">54K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">97</div>
+              </div>
+              <!-- 1998 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 16.2%; bottom: 41.9%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 16.2%; bottom: 41.9%"
+                    title="Open: 54,059, Close: 39,009"
+                  >
+                    <span class="candlestick-value bottom">39K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">98</div>
+              </div>
+              <!-- 1999 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 1.6%; bottom: 41.9%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 1.6%; bottom: 41.9%"
+                    title="Open: 39,009, Close: 40,507"
+                  >
+                    <span class="candlestick-value top">41K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">99</div>
+              </div>
+              <!-- 2000 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 11.3%; bottom: 43.5%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 11.3%; bottom: 43.5%"
+                    title="Open: 40,507, Close: 51,031"
+                  >
+                    <span class="candlestick-value top">51K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">00</div>
+              </div>
+              <!-- 2001 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 1.1%; bottom: 54.8%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 1.1%; bottom: 54.8%"
+                    title="Open: 51,031, Close: 52,054"
+                  >
+                    <span class="candlestick-value top">52K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">01</div>
+              </div>
+              <!-- 2002 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 6.1%; bottom: 55.9%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 6.1%; bottom: 55.9%"
+                    title="Open: 52,054, Close: 57,720"
+                  >
+                    <span class="candlestick-value top">58K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">02</div>
+              </div>
+              <!-- 2003 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 2.8%; bottom: 59.2%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 2.8%; bottom: 59.2%"
+                    title="Open: 57,720, Close: 55,137"
+                  >
+                    <span class="candlestick-value bottom">55K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">03</div>
+              </div>
+              <!-- 2004 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 10.5%; bottom: 59.2%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 10.5%; bottom: 59.2%"
+                    title="Open: 55,137, Close: 64,924"
+                  >
+                    <span class="candlestick-value top">65K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">04</div>
+              </div>
+              <!-- 2005 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 4.4%; bottom: 69.7%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 4.4%; bottom: 69.7%"
+                    title="Open: 64,924, Close: 69,028"
+                  >
+                    <span class="candlestick-value top">69K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">05</div>
+              </div>
+              <!-- 2006 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 15%; bottom: 74.1%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 15%; bottom: 74.1%"
+                    title="Open: 69,028, Close: 82,967"
+                  >
+                    <span class="candlestick-value top">83K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">06</div>
+              </div>
+              <!-- 2007 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 2.5%; bottom: 86.5%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 2.5%; bottom: 86.5%"
+                    title="Open: 82,967, Close: 80,599"
+                  >
+                    <span class="candlestick-value bottom">81K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">07</div>
+              </div>
+              <!-- 2008 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 10.5%; bottom: 76%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 10.5%; bottom: 76%"
+                    title="Open: 80,599, Close: 70,800"
+                  >
+                    <span class="candlestick-value bottom">71K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">08</div>
+              </div>
+              <!-- 2009 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 9.6%; bottom: 76%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 9.6%; bottom: 76%"
+                    title="Open: 70,800, Close: 79,718"
+                  >
+                    <span class="candlestick-value top">80K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">09</div>
+              </div>
+              <!-- 2010 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 6.8%; bottom: 85.6%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 6.8%; bottom: 85.6%"
+                    title="Open: 79,718, Close: 86,075"
+                  >
+                    <span class="candlestick-value top">86K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">10</div>
+              </div>
+              <!-- 2011 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 2.9%; bottom: 89.6%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 2.9%; bottom: 89.6%"
+                    title="Open: 86,075, Close: 83,410"
+                  >
+                    <span class="candlestick-value bottom">83K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">11</div>
+              </div>
+              <!-- 2012 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 0.2%; bottom: 89.6%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 0.2%; bottom: 89.6%"
+                    title="Open: 83,410, Close: 83,640"
+                  >
+                    <span class="candlestick-value top">84K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">12</div>
+              </div>
+              <!-- 2013 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 5.8%; bottom: 84%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 5.8%; bottom: 84%"
+                    title="Open: 83,640, Close: 78,228"
+                  >
+                    <span class="candlestick-value bottom">78K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">13</div>
+              </div>
+              <!-- 2014 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 2.6%; bottom: 84%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 2.6%; bottom: 84%"
+                    title="Open: 78,228, Close: 80,689"
+                  >
+                    <span class="candlestick-value top">81K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">14</div>
+              </div>
+              <!-- 2015 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 13.2%; bottom: 86.6%"
+                  ></div>
+                  <div
+                    class="candlestick-body bullish"
+                    style="height: 13.2%; bottom: 86.6%"
+                    title="Open: 80,689, Close: 92,998"
+                  >
+                    <span class="candlestick-value top">93K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">15</div>
+              </div>
+              <!-- 2016 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 3.9%; bottom: 95.9%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 3.9%; bottom: 95.9%"
+                    title="Open: 92,998, Close: 89,354"
+                  >
+                    <span class="candlestick-value bottom">89K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">16</div>
+              </div>
+              <!-- 2017 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 10.3%; bottom: 85.6%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 10.3%; bottom: 85.6%"
+                    title="Open: 89,354, Close: 79,779"
+                  >
+                    <span class="candlestick-value bottom">80K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">17</div>
+              </div>
+              <!-- 2018 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 6.5%; bottom: 79.1%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 6.5%; bottom: 79.1%"
+                    title="Open: 79,779, Close: 73,719"
+                  >
+                    <span class="candlestick-value bottom">74K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">18</div>
+              </div>
+              <!-- 2019 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 9.2%; bottom: 69.9%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 9.2%; bottom: 69.9%"
+                    title="Open: 73,719, Close: 65,164"
+                  >
+                    <span class="candlestick-value bottom">65K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">19</div>
+              </div>
+              <!-- 2020 -->
+              <div class="candlestick-item">
+                <div class="candlestick-wrapper">
+                  <div
+                    class="candlestick-wick"
+                    style="height: 53.1%; bottom: 16.9%"
+                  ></div>
+                  <div
+                    class="candlestick-body bearish"
+                    style="height: 53.1%; bottom: 16.9%"
+                    title="Open: 65,164, Close: 15,703"
+                  >
+                    <span class="candlestick-value bottom">16K</span>
+                  </div>
+                </div>
+                <div class="candlestick-label">20</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="insight-box">
+          <p>
+            <strong>Key Insight:</strong> The yearly candlestick chart reveals
+            detailed volatility patterns across 40 years. Peak emigration
+            occurred in 2015 (93K). The 1998 Asian Financial Crisis and 2020
+            COVID-19 pandemic caused the steepest declines. Green candles
+            (bullish) indicate year-over-year growth, while red candles
+            (bearish) show declines.
+          </p>
+        </div>
+      </div>
+
+      <!-- Span Chart -->
+      <div class="full-width-chart">
+        <div class="chart-title">
+          <div class="chart-icon"></div>
+          Age Range Distribution by Decade (Span Chart)
+        </div>
+        <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem">
+          Shows the age range spans and concentrations across different decades
+        </p>
+        <div class="span-chart">
+          <div class="span-axis">
+            <span>0</span>
+            <span>20</span>
+            <span>40</span>
+            <span>60</span>
+            <span>80+</span>
+          </div>
+          <div class="span-items">
+            <div class="span-item">
+              <div class="span-label">1980s</div>
+              <div class="span-bar-wrapper">
+                <div
+                  class="span-bar"
+                  style="left: 15%; width: 60%"
+                  title="Primary age range: 15-60"
+                >
+                  <div
+                    class="span-highlight"
+                    style="left: 20%; width: 40%"
+                    title="Peak concentration: 20-45"
+                  ></div>
+                </div>
+              </div>
+              <div class="span-info">Peak: 20-45 years</div>
+            </div>
+            <div class="span-item">
+              <div class="span-label">1990s</div>
+              <div class="span-bar-wrapper">
+                <div
+                  class="span-bar"
+                  style="left: 12%; width: 65%"
+                  title="Primary age range: 12-65"
+                >
+                  <div
+                    class="span-highlight"
+                    style="left: 25%; width: 35%"
+                    title="Peak concentration: 22-42"
+                  ></div>
+                </div>
+              </div>
+              <div class="span-info">Peak: 22-42 years</div>
+            </div>
+            <div class="span-item">
+              <div class="span-label">2000s</div>
+              <div class="span-bar-wrapper">
+                <div
+                  class="span-bar"
+                  style="left: 10%; width: 70%"
+                  title="Primary age range: 10-70"
+                >
+                  <div
+                    class="span-highlight"
+                    style="left: 30%; width: 30%"
+                    title="Peak concentration: 25-40"
+                  ></div>
+                </div>
+              </div>
+              <div class="span-info">Peak: 25-40 years</div>
+            </div>
+            <div class="span-item">
+              <div class="span-label">2010s</div>
+              <div class="span-bar-wrapper">
+                <div
+                  class="span-bar"
+                  style="left: 8%; width: 72%"
+                  title="Primary age range: 8-72"
+                >
+                  <div
+                    class="span-highlight"
+                    style="left: 32%; width: 28%"
+                    title="Peak concentration: 25-38"
+                  ></div>
+                </div>
+              </div>
+              <div class="span-info">Peak: 25-38 years</div>
+            </div>
+            <div class="span-item">
+              <div class="span-label">2020</div>
+              <div class="span-bar-wrapper">
+                <div
+                  class="span-bar"
+                  style="left: 18%; width: 50%"
+                  title="Primary age range: 18-55"
+                >
+                  <div
+                    class="span-highlight"
+                    style="left: 25%; width: 35%"
+                    title="Peak concentration: 25-42"
+                  ></div>
+                </div>
+              </div>
+              <div class="span-info">Peak: 25-42 years</div>
+            </div>
+          </div>
+        </div>
+        <div class="insight-box">
+          <p>
+            <strong>Key Insight:</strong> The span chart shows consistent
+            concentration in the 20-40 age range across all decades, with the
+            2000s-2010s showing the widest age distribution, indicating family
+            reunification patterns (children and elderly).
+          </p>
+        </div>
+      </div>
+
+      <!-- Chord Diagram -->
+      <div class="full-width-chart">
+        <div class="chart-title">
+          <div class="chart-icon"></div>
+          Migration Flow Relationships (Chord Diagram)
+        </div>
+        <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem">
+          Shows the relationship strength between Philippine regions and
+          destination countries
+        </p>
+        <div class="chord-diagram">
+          <svg viewBox="0 0 600 600" class="chord-svg">
+            <!-- Outer circle segments -->
+            <g class="chord-segments">
+              <!-- Philippine Regions (Left side) -->
+              <path
+                d="M 100,300 A 200,200 0 0,1 180,140"
+                fill="#3b82f6"
+                opacity="0.7"
+                class="chord-segment"
+                data-label="NCR"
+              >
+                <title>Metro Manila (NCR) - 31.6%</title>
+              </path>
+              <path
+                d="M 180,140 A 200,200 0 0,1 280,80"
+                fill="#10b981"
+                opacity="0.7"
+                class="chord-segment"
+                data-label="Central Luzon"
+              >
+                <title>Central Luzon - 16.4%</title>
+              </path>
+              <path
+                d="M 280,80 A 200,200 0 0,1 380,80"
+                fill="#8b5cf6"
+                opacity="0.7"
+                class="chord-segment"
+                data-label="CALABARZON"
+              >
+                <title>CALABARZON - 16.1%</title>
+              </path>
+              <path
+                d="M 380,80 A 200,200 0 0,1 460,140"
+                fill="#f59e0b"
+                opacity="0.7"
+                class="chord-segment"
+                data-label="Visayas"
+              >
+                <title>Visayas - 18.1%</title>
+              </path>
+
+              <!-- Destination Countries (Right side) -->
+              <path
+                d="M 500,300 A 200,200 0 0,0 460,460"
+                fill="#ef4444"
+                opacity="0.7"
+                class="chord-segment"
+                data-label="USA"
+              >
+                <title>United States - 25.9%</title>
+              </path>
+              <path
+                d="M 460,460 A 200,200 0 0,0 380,520"
+                fill="#ec4899"
+                opacity="0.7"
+                class="chord-segment"
+                data-label="Canada"
+              >
+                <title>Canada - 11.7%</title>
+              </path>
+              <path
+                d="M 380,520 A 200,200 0 0,0 280,520"
+                fill="#06b6d4"
+                opacity="0.7"
+                class="chord-segment"
+                data-label="Australia"
+              >
+                <title>Australia - 11.7%</title>
+              </path>
+              <path
+                d="M 280,520 A 200,200 0 0,0 180,460"
+                fill="#f97316"
+                opacity="0.7"
+                class="chord-segment"
+                data-label="Japan"
+              >
+                <title>Japan - 7.3%</title>
+              </path>
+            </g>
+
+            <!-- Connection ribbons -->
+            <g class="chord-ribbons">
+              <!-- NCR to USA (strongest) -->
+              <path
+                d="M 140,200 Q 300,300 440,380"
+                stroke="#3b82f6"
+                stroke-width="35"
+                fill="none"
+                opacity="0.4"
+                class="chord-ribbon"
+              >
+                <title>NCR → USA: Strong flow</title>
+              </path>
+              <!-- Central Luzon to Canada -->
+              <path
+                d="M 230,110 Q 300,300 420,480"
+                stroke="#10b981"
+                stroke-width="20"
+                fill="none"
+                opacity="0.4"
+                class="chord-ribbon"
+              >
+                <title>Central Luzon → Canada: Moderate flow</title>
+              </path>
+              <!-- CALABARZON to Australia -->
+              <path
+                d="M 330,90 Q 300,300 330,510"
+                stroke="#8b5cf6"
+                stroke-width="20"
+                fill="none"
+                opacity="0.4"
+                class="chord-ribbon"
+              >
+                <title>CALABARZON → Australia: Moderate flow</title>
+              </path>
+              <!-- Visayas to Japan -->
+              <path
+                d="M 420,120 Q 300,300 220,480"
+                stroke="#f59e0b"
+                stroke-width="15"
+                fill="none"
+                opacity="0.4"
+                class="chord-ribbon"
+              >
+                <title>Visayas → Japan: Moderate flow</title>
+              </path>
+              <!-- NCR to Canada -->
+              <path
+                d="M 150,180 Q 300,300 400,500"
+                stroke="#3b82f6"
+                stroke-width="12"
+                fill="none"
+                opacity="0.3"
+                class="chord-ribbon"
+              >
+                <title>NCR → Canada: Moderate flow</title>
+              </path>
+              <!-- Central Luzon to USA -->
+              <path
+                d="M 240,100 Q 300,300 450,400"
+                stroke="#10b981"
+                stroke-width="18"
+                fill="none"
+                opacity="0.3"
+                class="chord-ribbon"
+              >
+                <title>Central Luzon → USA: Moderate flow</title>
+              </path>
+            </g>
+
+            <!-- Labels -->
+            <g class="chord-labels">
+              <text
+                x="80"
+                y="250"
+                font-size="12"
+                fill="#1f2937"
+                font-weight="600"
+              >
+                NCR
+              </text>
+              <text
+                x="150"
+                y="120"
+                font-size="12"
+                fill="#1f2937"
+                font-weight="600"
+              >
+                C.Luzon
+              </text>
+              <text
+                x="280"
+                y="65"
+                font-size="12"
+                fill="#1f2937"
+                font-weight="600"
+              >
+                CALABARZON
+              </text>
+              <text
+                x="440"
+                y="120"
+                font-size="12"
+                fill="#1f2937"
+                font-weight="600"
+              >
+                Visayas
+              </text>
+
+              <text
+                x="480"
+                y="350"
+                font-size="12"
+                fill="#1f2937"
+                font-weight="600"
+              >
+                USA
+              </text>
+              <text
+                x="440"
+                y="480"
+                font-size="12"
+                fill="#1f2937"
+                font-weight="600"
+              >
+                Canada
+              </text>
+              <text
+                x="320"
+                y="540"
+                font-size="12"
+                fill="#1f2937"
+                font-weight="600"
+              >
+                Australia
+              </text>
+              <text
+                x="150"
+                y="480"
+                font-size="12"
+                fill="#1f2937"
+                font-weight="600"
+              >
+                Japan
+              </text>
+
+              <text
+                x="300"
+                y="300"
+                font-size="14"
+                fill="#6b7280"
+                text-anchor="middle"
+                font-weight="600"
+              >
+                Migration Flow
+              </text>
+            </g>
+          </svg>
+
+          <div class="chord-legend">
+            <div class="chord-legend-item">
+              <div class="chord-legend-color" style="background: #3b82f6"></div>
+              <span>NCR (Metro Manila)</span>
+            </div>
+            <div class="chord-legend-item">
+              <div class="chord-legend-color" style="background: #10b981"></div>
+              <span>Central Luzon</span>
+            </div>
+            <div class="chord-legend-item">
+              <div class="chord-legend-color" style="background: #8b5cf6"></div>
+              <span>CALABARZON</span>
+            </div>
+            <div class="chord-legend-item">
+              <div class="chord-legend-color" style="background: #f59e0b"></div>
+              <span>Visayas Regions</span>
+            </div>
+            <div class="chord-legend-divider"></div>
+            <div class="chord-legend-item">
+              <div class="chord-legend-color" style="background: #ef4444"></div>
+              <span>United States</span>
+            </div>
+            <div class="chord-legend-item">
+              <div class="chord-legend-color" style="background: #ec4899"></div>
+              <span>Canada</span>
+            </div>
+            <div class="chord-legend-item">
+              <div class="chord-legend-color" style="background: #06b6d4"></div>
+              <span>Australia</span>
+            </div>
+            <div class="chord-legend-item">
+              <div class="chord-legend-color" style="background: #f97316"></div>
+              <span>Japan</span>
+            </div>
+          </div>
+        </div>
+        <div class="insight-box">
+          <p>
+            <strong>Key Insight:</strong> The chord diagram reveals that NCR
+            (Metro Manila) has the strongest migration flow to the USA, while
+            Central Luzon shows significant connections to Canada. CALABARZON
+            emigrants favor Australia, and Visayas regions have notable flows to
+            Japan, reflecting historical and cultural ties.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Add some interactive animations
+      document.addEventListener("DOMContentLoaded", function () {
+        // Animate bars on load
+        const bars = document.querySelectorAll(
+          ".age-bar, .destination-bar, .occupation-bar, .regional-bar, .gender-bar"
+        );
+        bars.forEach((bar) => {
+          const width = bar.style.width;
+          bar.style.width = "0%";
+          setTimeout(() => {
+            bar.style.width = width;
+          }, Math.random() * 1000);
+        });
+
+        // Add hover effects for trend bars
+        const trendBars = document.querySelectorAll(".trend-bar");
+        trendBars.forEach((bar) => {
+          bar.addEventListener("mouseenter", function () {
+            this.style.transform = "translateY(-4px) scale(1.05)";
+            this.style.boxShadow = "0 8px 15px rgba(0,0,0,0.2)";
+          });
+
+          bar.addEventListener("mouseleave", function () {
+            this.style.transform = "translateY(0) scale(1)";
+            this.style.boxShadow = "none";
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
